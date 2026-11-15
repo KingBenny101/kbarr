@@ -54,3 +54,4 @@ bugs/
 
 # Playwright MCP browser-verification artifacts
 .playwright-mcp/
+.worktrees/
