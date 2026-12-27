@@ -1,0 +1,20 @@
+{
+  "Id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+  "Name": "Kbarr",
+  "Version": "1.0.0",
+  "Description": "Request anime from Jellyfin directly to kbarr. Search kbarr anime catalog from Jellyfin search and request titles to be added to your kbarr library.",
+  "Author": "kbarr",
+  "Website": "https://github.com/KingBenny101/kbarr",
+  "Package": "https://github.com/KingBenny101/kbarr/releases/download/v1.0.0/Jellyfin.Plugin.Kbarr.zip",
+  "Categories": [
+    "metadata"
+  ],
+  "Targets": [
+    {
+      "Name": "Jellyfin",
+      "Version": "10.11.0"
+    }
+  ],
+  "SourceCode": "https://github.com/KingBenny101/kbarr",
+  "DonationUrls": []
+}
