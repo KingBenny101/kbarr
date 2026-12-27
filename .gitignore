@@ -43,6 +43,9 @@ Thumbs.db
 *.swo
 *~
 
+# Jellyfin plugin (separate repo)
+jellyfin-plugin-kbarr/
+
 # Temporary
 *.tmp
 *.temp
