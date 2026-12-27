@@ -109,7 +109,8 @@ func AddRequest(mc *clients.MetadataClient) func(context.Context, *AddRequestInp
 				IsSeason:      false,
 				Source:        ep.Source,
 				ExternalID:    ep.ExternalID,
-				Status:        "unmonitored",
+				Monitored:     true,
+				Status:        "pending",
 			})
 		}
 
