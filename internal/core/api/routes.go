@@ -38,6 +38,9 @@ func RegisterRoutes(api huma.API, mc *clients.MetadataClient, authStore *auth.St
 	// Search
 	huma.Register(api, huma.Operation{OperationID: "search-media", Method: "GET", Path: "/api/search", Security: secured, Tags: []string{"search"}, Summary: "Search media"}, handlers.Search(mc))
 
+	// Request
+	huma.Register(api, huma.Operation{OperationID: "request-media", Method: "POST", Path: "/api/request", Security: secured, Tags: []string{"library"}, Summary: "Request anime by title", DefaultStatus: 201}, handlers.AddRequest(mc))
+
 	// Resolve
 	huma.Register(api, huma.Operation{OperationID: "resolve-anilist", Method: "GET", Path: "/api/resolve/anilist/{id}", Security: secured, Tags: []string{"search"}, Summary: "Resolve AniList ID to AniDB ID"}, handlers.ResolveAniList(mc))
 

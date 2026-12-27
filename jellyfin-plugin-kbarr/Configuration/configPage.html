@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Kbarr</title>
+</head>
+<body>
+    <div id="KbarrConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-checkbox">
+        <div data-role="content">
+            <div class="content-primary">
+                <h1>Kbarr Plugin Settings</h1>
+                <p>Configure the connection to your kbarr server to request anime directly from Jellyfin.</p>
+                <form id="KbarrConfigForm">
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="KbarrUrl">Kbarr URL</label>
+                        <input id="KbarrUrl" name="KbarrUrl" type="text" is="emby-input" placeholder="http://localhost:8080" />
+                        <div class="fieldDescription">The base URL of your kbarr server (e.g. http://localhost:8080)</div>
+                    </div>
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="KbarrUsername">Username</label>
+                        <input id="KbarrUsername" name="KbarrUsername" type="text" is="emby-input" placeholder="admin" />
+                        <div class="fieldDescription">Your kbarr username</div>
+                    </div>
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="KbarrApiKey">API Key / Password</label>
+                        <input id="KbarrApiKey" name="KbarrApiKey" type="password" is="emby-input" placeholder="password" />
+                        <div class="fieldDescription">Your kbarr password or API key</div>
+                    </div>
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label">
+                            <input id="IsEnabled" name="IsEnabledCheckBox" type="checkbox" is="emby-checkbox" />
+                            <span>Enabled</span>
+                        </label>
+                    </div>
+                    <div>
+                        <button is="emby-button" type="submit" id="SaveButton" class="raised button-submit block emby-button">
+                            <span>Save</span>
+                        </button>
+                        <button is="emby-button" type="button" id="TestButton" class="raised button-default block emby-button" style="margin-left: 10px;">
+                            <span>Test Connection</span>
+                        </button>
+                        <div id="TestResult" class="fieldDescription" style="margin-top: 10px;"></div>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <script type="text/javascript">
+            var KbarrConfig = {
+                pluginUniqueId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890'
+            };
+
+            document.querySelector('#KbarrConfigPage')
+                .addEventListener('pageshow', function() {
+                    Dashboard.showLoadingMsg();
+                    ApiClient.getPluginConfiguration(KbarrConfig.pluginUniqueId).then(function (config) {
+                        document.querySelector('#KbarrUrl').value = config.KbarrUrl || '';
+                        document.querySelector('#KbarrUsername').value = config.KbarrUsername || '';
+                        document.querySelector('#KbarrApiKey').value = config.KbarrApiKey || '';
+                        document.querySelector('#IsEnabled').checked = config.IsEnabled !== false;
+                        Dashboard.hideLoadingMsg();
+                    });
+                });
+
+            document.querySelector('#KbarrConfigForm')
+                .addEventListener('submit', function(e) {
+                    Dashboard.showLoadingMsg();
+                    ApiClient.getPluginConfiguration(KbarrConfig.pluginUniqueId).then(function (config) {
+                        config.KbarrUrl = document.querySelector('#KbarrUrl').value;
+                        config.KbarrUsername = document.querySelector('#KbarrUsername').value;
+                        config.KbarrApiKey = document.querySelector('#KbarrApiKey').value;
+                        config.IsEnabled = document.querySelector('#IsEnabled').checked;
+                        ApiClient.updatePluginConfiguration(KbarrConfig.pluginUniqueId, config).then(function (result) {
+                            Dashboard.processPluginConfigurationUpdateResult(result);
+                        });
+                    });
+
+                    e.preventDefault();
+                    return false;
+                });
+
+            document.querySelector('#TestButton')
+                .addEventListener('click', function() {
+                    var url = document.querySelector('#KbarrUrl').value;
+                    var username = document.querySelector('#KbarrUsername').value;
+                    var apiKey = document.querySelector('#KbarrApiKey').value;
+                    var resultDiv = document.querySelector('#TestResult');
+
+                    resultDiv.textContent = 'Testing connection...';
+                    resultDiv.className = 'fieldDescription';
+
+                    // Step 1: Login to kbarr to get a bearer token
+                    fetch(ensureTrailingSlash(url) + 'api/auth/login', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            username: username,
+                            password: apiKey
+                        })
+                    })
+                    .then(function(response) {
+                        if (!response.ok) {
+                            throw new Error('Login failed: ' + response.statusText);
+                        }
+                        return response.json();
+                    })
+                    .then(function(data) {
+                        var token = data.token;
+                        if (!token) {
+                            throw new Error('No token received');
+                        }
+                        // Step 2: Verify health endpoint works with the token
+                        return fetch(ensureTrailingSlash(url) + 'api/health', {
+                            headers: {
+                                'Authorization': 'Bearer ' + token
+                            }
+                        });
+                    })
+                    .then(function(response) {
+                        if (response.ok) {
+                            resultDiv.textContent = 'Connection successful! kbarr is reachable.';
+                            resultDiv.style.color = 'green';
+                        } else {
+                            resultDiv.textContent = 'Connection failed: HTTP ' + response.status;
+                            resultDiv.style.color = 'red';
+                        }
+                    })
+                    .catch(function(error) {
+                        resultDiv.textContent = 'Error: ' + error.message;
+                        resultDiv.style.color = 'red';
+                    });
+                });
+
+            function ensureTrailingSlash(url) {
+                return url.endsWith('/') ? url : url + '/';
+            }
+        </script>
+    </div>
+</body>
+</html>
