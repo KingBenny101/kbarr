@@ -109,8 +109,19 @@ func AddRequest(mc *clients.MetadataClient) func(context.Context, *AddRequestInp
 				IsSeason:      false,
 				Source:        ep.Source,
 				ExternalID:    ep.ExternalID,
+				Status:        "unmonitored",
 				Monitored:     true,
-				Status:        "pending",
+			})
+		}
+
+		if len(monitors) > 0 {
+			monitors = append(monitors, models.Monitor{
+				Title:      prepared.Title,
+				Season:     1,
+				IsSeason:   true,
+				Source:     prepared.Source,
+				ExternalID: prepared.SourceID,
+				Monitored:  true,
 			})
 		}
 
