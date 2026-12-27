@@ -20,7 +20,7 @@ func NewRouter(metadataClient *clients.MetadataClient, version string, authStore
 	r.Use(middleware.Logger)
 	r.Use(middleware.Recoverer)
 	r.Use(cors.Handler(cors.Options{
-		AllowedOrigins: []string{"http://localhost:5173", "http://localhost:3000", "http://localhost:8096"},
+		AllowedOrigins: []string{"http://localhost:5173", "http://localhost:3000", "http://localhost:8096", "http://192.168.1.102:8282"},
 		AllowedMethods: []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
 		AllowedHeaders: []string{"Content-Type", "Authorization"},
 	}))
